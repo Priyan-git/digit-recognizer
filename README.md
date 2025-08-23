@@ -24,13 +24,20 @@ Notes:
 - CORS is enabled in `backend/app.py` to allow the frontend at `localhost:3000`.
 - Model file expected at `backend/model/digit_model.h5` (present in repo or retrain below).
 
+Health check:
+```bash
+curl http://127.0.0.1:5000/health
+```
+
 ## Frontend: setup and run
 ```bash
 cd frontend
 npm install
+# Optional: set the backend API base (defaults to http://127.0.0.1:5000)
+export NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:5000
 npm run dev  # http://localhost:3000
 ```
-The frontend posts to `http://127.0.0.1:5000/predict`. If your backend is elsewhere, update the URL in `frontend/app/page.js`.
+The frontend posts to `${NEXT_PUBLIC_API_BASE_URL}/predict`.
 
 ## Training or updating the model
 ```bash

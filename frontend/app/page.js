@@ -96,20 +96,25 @@ export default function DigitRecognitionApp() {
   
     try {
       const imageData = canvas.toDataURL("image/png");
-  
-      const response = await fetch("http://127.0.0.1:5000/predict", {
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:5000";
+      const response = await fetch(`${baseUrl}/predict`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ image: imageData }),
       });
-  
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || `Request failed with ${response.status}`);
+      }
       const data = await response.json();
       setPrediction(data.prediction);
       setShowResult(true);
     } catch (error) {
       console.error("Prediction failed:", error);
+      setShowResult(true);
+      setPrediction(null);
     } finally {
       setIsLoading(false);
     }

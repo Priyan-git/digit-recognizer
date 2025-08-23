@@ -18,8 +18,12 @@ def preprocess_base64_image(image_base64):
     image_bytes = base64.b64decode(image_data)
     image = Image.open(io.BytesIO(image_bytes)).convert('L')
 
-    # Resize to 28x28 (MNIST format)
-    image = image.resize((28, 28), Image.Resampling.LANCZOS)
+    # Resize to 28x28 (MNIST format) with Pillow compatibility
+    try:
+        resample = Image.Resampling.LANCZOS
+    except AttributeError:
+        resample = getattr(Image, 'LANCZOS', Image.BICUBIC)
+    image = image.resize((28, 28), resample)
 
     # Invert: canvas has white digit on black bg, MNIST is black digit on white bg
     image_array = 255 - np.array(image)
